@@ -136,6 +136,9 @@ def update_zone(zone_id: str, body: ZoneUpdate, user: User = Depends(require_use
 
 @router.delete("/{zone_id}", status_code=204)
 def delete_zone(zone_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    connection = db.connection()
+    if not connection.connection.driver_connection.in_transaction:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
     zone = owned_zone(zone_id, user, db)
     remaining = db.scalar(select(func.count()).select_from(RecordSet).where(
         RecordSet.zone_id == zone.id,

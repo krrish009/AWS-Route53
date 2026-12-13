@@ -28,7 +28,7 @@ python -m pip install -r requirements-dev.txt
 DATABASE_PATH="$(mktemp -d)/health.db" python -m pytest -q
 ```
 
-Hosted zone CRUD is available. DNS record CRUD is pending. The demo identity is created on successful login.
+Hosted zone and DNS record CRUD APIs are available. The demo identity is created on successful login.
 
 ## Demo authentication
 
@@ -53,3 +53,11 @@ Create accepts domain_name, zone_type (public or private), and optional descript
 List supports search (domain, description, ID), zone_type, page (1-based), page_size (1–100), sort_by (domain_name, zone_type, created_at, record_count, description, id) and sort_order (asc or desc). Response contains items, total, page and page_size. Record counts come from SQLite.
 
 PATCH accepts description only; domain and zone type are immutable. DELETE returns 409 while non-default records remain, otherwise 204. Missing and non-owned resources return 404; missing or expired sessions return 401. Invalid inputs return 422. All demo visitors still share one demo identity.
+
+## DNS record API
+
+All endpoints require a demo session and an owned zone. Use GET/POST /api/zones/{zone_id}/records and GET/PATCH/DELETE /api/zones/{zone_id}/records/{record_id}. Lists return items, total, page and page_size; supported parameters are search, record_type, page, page_size, sort_by (name, record_type, ttl, created_at) and sort_order.
+
+Create accepts name (empty or @ for apex, relative name, or zone-qualified name), record_type (A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, CAA), values (1–100 DNS presentation-format strings) and ttl (0–2147483647 seconds, default 300). Targets are normalized using dnspython with root origin; use fully qualified DNS targets. PATCH accepts one or more of those fields. Names are stored without trailing dots; domain targets are returned in canonical DNS presentation format. Simple routing only; alias targets are not implemented. SOA and the generated apex NS record are readable but protected from modification/deletion. Subdomain NS records support CRUD. Duplicate record sets, duplicate values, apex CNAME and CNAME coexistence are rejected. No actual DNS is modified.
+
+Run tests with python -m pytest -q after installing requirements-dev.txt.
