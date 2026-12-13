@@ -81,3 +81,30 @@ def test_relogin_revokes_previous_token(auth_db):
     with TestClient(app) as client:
         client.cookies.set(COOKIE, old)
         assert client.get("/api/auth/me").status_code == 401
+
+
+def test_optional_session_guest_and_authenticated(auth_db):
+    with TestClient(app) as client:
+        guest = client.get("/api/auth/me?optional=true")
+        assert guest.status_code == 200
+        assert guest.json() is None
+        assert guest.headers["cache-control"] == "no-store"
+        assert client.get("/api/auth/me").status_code == 401
+        assert client.get("/api/zones").status_code == 401
+        signed_in = client.post("/api/auth/login", json=PAYLOAD)
+        assert signed_in.status_code == 200
+        assert client.get("/api/auth/me?optional=true").json() == signed_in.json()
+        client.post("/api/auth/logout")
+        assert client.get("/api/auth/me?optional=true").json() is None
+
+
+def test_optional_session_expired(auth_db):
+    with TestClient(app) as client:
+        client.post("/api/auth/login", json=PAYLOAD)
+        with DbSession(auth_db) as db:
+            db.scalar(select(Session)).expires_at = utc_now() - timedelta(seconds=1)
+            db.commit()
+        guest = client.get("/api/auth/me?optional=true")
+        assert guest.status_code == 200
+        assert guest.json() is None
+        assert client.get("/api/auth/me").status_code == 401

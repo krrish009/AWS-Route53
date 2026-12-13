@@ -161,7 +161,8 @@ All resource endpoints require the demo session cookie. Responses are JSON excep
 | --- | --- | --- |
 | GET | /api/health | Health check |
 | POST | /api/auth/login | Create session |
-| GET | /api/auth/me | Current identity |
+| GET | /api/auth/me | Current identity (401 for guests) |
+| GET | /api/auth/me?optional=true | Session bootstrap; identity or null (200) |
 | POST | /api/auth/logout | Revoke session |
 | GET | /api/zones | List/filter/sort zones |
 | POST | /api/zones | Create zone |

@@ -29,7 +29,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    api<Identity>("/auth/me").then(identity => {
+    api<Identity | null>("/auth/me?optional=true").then(identity => {
       if (active) { setUser(identity); setState("ready"); }
     }).catch(error => {
       if (!active) return;

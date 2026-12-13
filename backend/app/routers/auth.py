@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete
 from sqlalchemy.orm import Session as DbSession
-from ..auth import COOKIE, DEMO_ACCOUNT, DEMO_USER, DEMO_PASSWORD, create_session, require_user, secure_cookie, token_hash
+from ..auth import COOKIE, DEMO_ACCOUNT, DEMO_USER, DEMO_PASSWORD, create_session, current_session, require_user, secure_cookie, token_hash
 from ..database import get_db
 from ..models import Session, User, utc_now
 
@@ -42,10 +42,16 @@ def login(body: LoginRequest, request: Request, response: Response, db: DbSessio
     return identity(user)
 
 
-@router.get("/me", response_model=Identity)
-def me(response: Response, user: User = Depends(require_user)):
+@router.get("/me", response_model=Identity | None)
+def me(request: Request, response: Response, optional: bool = False, db: DbSession = Depends(get_db)):
     response.headers["Cache-Control"] = "no-store"
-    return identity(user)
+    if optional:
+        # A guest is a normal result when bootstrapping the browser session.
+        # All protected resource endpoints continue to require a valid session.
+        session = current_session(request, db)
+        user = db.get(User, session.user_id) if session else None
+        return identity(user) if user is not None else None
+    return identity(require_user(request, db))
 
 
 @router.post("/logout", status_code=204)
