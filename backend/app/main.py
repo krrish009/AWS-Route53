@@ -1,6 +1,15 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from .database import engine, migrate
 
-app = FastAPI(title="Route 53 Demo API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    migrate(engine)
+    yield
+
+
+app = FastAPI(title="Route 53 Demo API", version="0.1.0", lifespan=lifespan)
 
 
 @app.get("/api/health", tags=["health"])
