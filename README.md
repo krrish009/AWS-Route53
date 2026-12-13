@@ -252,3 +252,18 @@ See [deployment guide](backend/deploy/README.md) for Render configuration, HTTPS
 ## Limitations
 
 This is a shared educational demo, not a production DNS control plane. There is no actual AWS access, IAM, billing, DNS delegation, VPC association, DNSSEC, advanced routing, alias targets or registered-domain management. Visual similarity is an approximation, not pixel-perfect certification. Never enter real AWS credentials or confidential DNS data.
+
+
+## Acknowledgments and provenance
+
+This educational project follows the Scaler AWS Route53 clone assignment. The AWS Route 53 console is the visual and workflow reference; AWS and Route 53 are names of Amazon Web Services products. This repository is not an official AWS product.
+
+- [AWS Route 53 developer guide](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html): reference for terminology and DNS workflows.
+- [Cloudscape Design System](https://cloudscape.design/): third-party interface components, styling and design patterns.
+- [Next.js](https://nextjs.org/docs), [React](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/docs/): frontend framework, UI runtime and language tooling.
+- [FastAPI](https://fastapi.tiangolo.com/), [Uvicorn](https://www.uvicorn.org/), [SQLAlchemy](https://docs.sqlalchemy.org/), [SQLite](https://www.sqlite.org/docs.html) and [dnspython](https://dnspython.readthedocs.io/): backend runtime, database access and DNS parsing/validation.
+- [pytest](https://docs.pytest.org/) and [HTTPX](https://www.python-httpx.org/): backend testing dependencies.
+
+Third-party packages are installed as dependencies and remain subject to their respective upstream licenses and notices. Their implementation is not claimed as the author's own.
+
+ChatGPT provided substantial AI assistance with project implementation, debugging, documentation, deployment and testing. The Git history records the development changes. This acknowledgment is not a certification of independent authorship, originality, or compliance with any separate assessment rules.
