@@ -20,7 +20,7 @@ export default function ZoneDetails(){
   const router=useRouter();
   const [zone,setZone]=useState<Zone|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState("");
   const [notice,setNotice]=useState(""),[revision,setRevision]=useState(0),[dialog,setDialog]=useState<"edit"|"delete"|null>(null);
-  useEffect(()=>{setNotice(takeZoneNotice());},[]);
+  useEffect(()=>{const message=takeZoneNotice();if(message)setNotice(message);},[]);
   useEffect(()=>{
     const controller=new AbortController();setLoading(true);setError("");setZone(null);
     getZone(id,controller.signal).then(z=>{if(!controller.signal.aborted)setZone(z);})

@@ -31,7 +31,7 @@ export default function HostedZones() {
   const [items,setItems]=useState<Zone[]>([]),[total,setTotal]=useState(0),[selected,setSelected]=useState<Zone[]>([]);
   const [loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const [revision,setRevision]=useState(0),[dialog,setDialog]=useState<"edit"|"delete"|null>(null);
-  useEffect(()=>{setNotice(takeZoneNotice());},[]);
+  useEffect(()=>{const message=takeZoneNotice();if(message)setNotice(message);},[]);
   useEffect(()=>{
     const controller=new AbortController();
     setLoading(true);setError("");setSelected([]);
@@ -54,15 +54,15 @@ export default function HostedZones() {
     <Table<Zone> items={items} loading={loading} loadingText="Loading hosted zones" trackBy="id" selectionType="single"
       selectedItems={selected} onSelectionChange={({detail})=>setSelected(detail.selectedItems)}
       ariaLabels={{selectionGroupLabel:"Hosted zones",itemSelectionLabel:(_,item)=>"Select "+item.domain_name}}
-      header={<Header variant="h1" counter={"("+total+")"} actions={<SpaceBetween direction="horizontal" size="xs">
+      header={<Header variant="h1" counter={"("+total+")"} actions={<div className="console-action-row">
         <Button iconName="refresh" ariaLabel="Refresh hosted zones" onClick={()=>setRevision(n=>n+1)}/>
         <Button href={zone?zoneHref(zone.id):undefined} disabled={!zone||loading}>View details</Button>
         <Button disabled={!zone||loading} onClick={()=>setDialog("edit")}>Edit</Button>
         <Button disabled={!zone||loading} onClick={()=>setDialog("delete")}>Delete</Button>
         <span className="console-primary"><Button variant="primary" href="/hosted-zones/create">Create hosted zone</Button></span>
-      </SpaceBetween>}>Hosted zones</Header>}
+      </div>}>Hosted zones</Header>}
       filter={<SpaceBetween direction="horizontal" size="xs">
-        <TextFilter filteringText={query} filteringPlaceholder="Find hosted zones" filteringAriaLabel="Filter hosted zones" onChange={({detail})=>{setQuery(detail.filteringText);setPage(1);}}/>
+        <TextFilter filteringText={query} filteringPlaceholder="Find hosted zones" filteringAriaLabel="Filter hosted zones" onChange={({detail})=>{setQuery(detail.filteringText.slice(0,254));setPage(1);}}/>
         <Select ariaLabel="Hosted zone type" selectedOption={types.find(t=>t.value===type)??types[0]} options={types} onChange={({detail})=>{setType(detail.selectedOption.value??"");setPage(1);}}/>
       </SpaceBetween>}
       pagination={<Pagination currentPageIndex={page} pagesCount={Math.max(page,Math.ceil(total/pageSize),1)} onChange={({detail})=>setPage(detail.currentPageIndex)}/>}

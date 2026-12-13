@@ -1,16 +1,13 @@
 import json
-import re
 
 import dns.exception
-import dns.name
-import dns.rdatatype
-import dns.zone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..auth import require_user
+from ..bind_parser import parse_bind
 from ..database import get_db
 from ..dns_validation import RECORD_TYPES
 from ..models import RecordSet, User
@@ -34,21 +31,16 @@ class BulkDeleteRequest(BaseModel):
 def import_bind(zone_id: str, body: ImportRequest, user: User = Depends(require_user), db: Session = Depends(get_db)):
     begin_write(db)
     zone = owned_zone(zone_id, user, db)
-    # Do not allow filesystem includes or unbounded $GENERATE expansion.
-    if re.search(r"(?im)^\s*\$(?!ORIGIN\b|TTL\b)", body.text):
-        raise HTTPException(422, "Only $ORIGIN and $TTL directives are supported")
-    origin = dns.name.from_text(zone.domain_name + ".")
+    if len(body.text.encode("utf-8")) > 262144:
+        raise HTTPException(422, "Zone file must be 256 KiB or smaller")
     try:
-        parsed = dns.zone.from_text(body.text, origin=origin, relativize=False,
-                                    check_origin=False, allow_include=False)
+        parsed = parse_bind(body.text, zone.domain_name)
     except (dns.exception.DNSException, ValueError, UnicodeError, OverflowError) as exc:
         raise HTTPException(422, "Invalid BIND zone file: " + str(exc)) from exc
     count = 0
     skipped = 0
-    for owner, rdataset in parsed.iterate_rdatasets():
-        name = owner.to_text()
-        kind = dns.rdatatype.to_text(rdataset.rdtype)
-        if owner == origin and kind in ("NS", "SOA"):
+    for name, kind, ttl, values in parsed:
+        if name == zone.domain_name + "." and kind in ("NS", "SOA"):
             skipped += 1
             continue
         if kind not in RECORD_TYPES:
@@ -56,8 +48,7 @@ def import_bind(zone_id: str, body: ImportRequest, user: User = Depends(require_
         if count >= 500:
             raise HTTPException(422, "Import supports up to 500 record sets")
         try:
-            body_record = RecordCreate(name=name, record_type=kind, ttl=rdataset.ttl,
-                                       values=[value.to_text() for value in rdataset])
+            body_record = RecordCreate(name=name, record_type=kind, ttl=ttl, values=values)
         except ValueError as exc:
             raise HTTPException(422, "Invalid record set: " + name) from exc
         canonical, values = validate_record(db, zone, body_record.name, kind, body_record.values)

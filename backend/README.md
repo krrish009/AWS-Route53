@@ -65,3 +65,7 @@ Run tests with python -m pytest -q after installing requirements-dev.txt.
 ## Record tools
 
 GET /api/zones/{zone_id}/record-tools/export?format=json (or bind) returns filename and content for all records. POST /record-tools/import accepts {"text":"BIND zone file"} under the same zone prefix. It supports $TTL and $ORIGIN, skips apex NS/SOA, rejects conflicting existing record sets, and creates at most 500 sets transactionally. Includes and generate directives are disabled. Use zone-local names and fully qualified targets. POST /record-tools/bulk-delete accepts {"ids":["record-id"]} (1–100 IDs) and rejects the whole batch if a record is missing or protected. All operations require authentication. DNS changes remain simulated.
+
+### Regression verification
+
+The test suite sets DATABASE_PATH to a disposable temporary database before importing the app. Import rejects out-of-zone owners, conflicting TTLs and multiple CNAME targets instead of silently dropping data. The BIND reader is constrained to $ORIGIN and $TTL; dnspython is constrained to the tested 2.8 release series.

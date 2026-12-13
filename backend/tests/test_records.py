@@ -168,3 +168,27 @@ def test_record_tools_require_auth(context):
     assert client.get(tools + "/export").status_code == 401
     assert client.post(tools + "/import", json={"text": "$TTL 300\nwww IN A 192.0.2.1"}).status_code == 401
     assert client.post(tools + "/bulk-delete", json={"ids": ["missing"]}).status_code == 401
+
+
+@pytest.mark.parametrize("text", [
+    "$TTL 300\nother.net. IN A 192.0.2.1",
+    "$TTL 300\nwww IN CNAME a.example.net.\nwww IN CNAME b.example.net.",
+    "$TTL 300\nwww 60 IN A 192.0.2.1\nwww 120 IN A 192.0.2.2",
+])
+def test_import_rejects_silent_data_loss(context, text):
+    client, _, path = context
+    tools = path.removesuffix("/records") + "/record-tools"
+    assert client.post(tools + "/import", json={"text": text}).status_code == 422
+    assert client.get(path).json()["total"] == 2
+
+
+def test_bind_export_import_roundtrip(context):
+    client, _, path = context
+    assert add(client, path).status_code == 201
+    content = client.get(path.removesuffix("/records") + "/record-tools/export?format=bind").json()["content"]
+    second = client.post("/api/zones", json={"domain_name":"example.com"}).json()
+    second_path = "/api/zones/" + second["id"]
+    result = client.post(second_path + "/record-tools/import", json={"text": content})
+    assert result.status_code == 201, result.text
+    assert result.json() == {"created": 1, "skipped_defaults": 2}
+    assert client.get(second_path + "/records", params={"record_type":"A"}).json()["items"][0]["values"] == ["192.0.2.1"]

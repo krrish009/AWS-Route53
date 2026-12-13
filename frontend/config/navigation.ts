@@ -16,5 +16,5 @@ export const routes = [
 ] as const;
 
 export function pageTitle(pathname: string): string {
-  return routes.find(route => pathname === route.href || pathname.startsWith(route.href + "/"))?.text ?? "Route 53";
+  return [...routes].sort((a,b)=>b.href.length-a.href.length).find(route => pathname === route.href || pathname.startsWith(route.href + "/"))?.text ?? "Route 53";
 }

@@ -62,3 +62,6 @@ html[data-console-theme="dark"] { color-scheme: dark; background: #0f141a; }
 html[data-console-theme="dark"] .demo-login { background: #0f141a; }
 html[data-console-theme="dark"] .demo-login-brand, html[data-console-theme="dark"] .demo-login-brand p, html[data-console-theme="dark"] .demo-login-note { color: #e9ebed; }
 html[data-console-theme="dark"] .console-search-message { color:#e9ebed; background:#192534; }
+
+.console-action-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; }
+@media (max-width:600px) { .console-action-row { justify-content:flex-start; } }

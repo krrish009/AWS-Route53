@@ -76,16 +76,16 @@ export default function RecordTable({zone,onChanged}:{zone:Zone;onChanged:()=>vo
     <Table<DnsRecord> items={items} loading={loading} loadingText="Loading records" trackBy="id" selectionType="multi"
       selectedItems={selected} onSelectionChange={({detail})=>setSelected(detail.selectedItems)}
       ariaLabels={{selectionGroupLabel:"DNS records",itemSelectionLabel:(_,item)=>"Select "+item.name+" "+item.record_type}}
-      header={<Header variant="h2" counter={"("+total+")"} actions={<SpaceBetween direction="horizontal" size="xs">
+      header={<Header variant="h2" counter={"("+total+")"} actions={<div className="console-action-row">
         <Button iconName="refresh" ariaLabel="Refresh DNS records" onClick={refresh}/>
         <Button href={record?editRecordHref(zone.id,record.id):undefined} disabled={!record||record.protected||loading}>Edit record</Button>
         <Button disabled={!canDelete||loading} onClick={()=>{setDeleteError("");setConfirm([...selected]);}}>Delete {selected.length>1?"records ("+selected.length+")":"record"}</Button>
         <Button onClick={()=>setImportOpen(true)}>Import zone file</Button>
         <Button disabled={exportBusy} onClick={()=>void download("json")}>Export JSON</Button><Button disabled={exportBusy} onClick={()=>void download("bind")}>Export BIND</Button>
         <span className="console-primary"><Button variant="primary" href={createRecordHref(zone.id)}>Create record</Button></span>
-      </SpaceBetween>}>Records</Header>}
+      </div>}>Records</Header>}
       filter={<SpaceBetween direction="horizontal" size="xs">
-        <TextFilter filteringText={query} filteringPlaceholder="Filter records by property or value" filteringAriaLabel="Filter records" onChange={({detail})=>{setQuery(detail.filteringText);setPage(1);}}/>
+        <TextFilter filteringText={query} filteringPlaceholder="Filter records by property or value" filteringAriaLabel="Filter records" onChange={({detail})=>{setQuery(detail.filteringText.slice(0,254));setPage(1);}}/>
         <Select ariaLabel="Record type" options={types} selectedOption={types.find(t=>t.value===type)??types[0]} onChange={({detail})=>{setType(detail.selectedOption.value??"");setPage(1);}}/>
       </SpaceBetween>}
       preferences={<Select ariaLabel="Records per page" options={sizes} selectedOption={sizes.find(s=>s.value===String(pageSize))??sizes[1]} onChange={({detail})=>{setPageSize(Number(detail.selectedOption.value??20));setPage(1);}}/>}
