@@ -28,4 +28,10 @@ python -m pip install -r requirements-dev.txt
 DATABASE_PATH="$(mktemp -d)/health.db" python -m pytest -q
 ```
 
-Authentication and resource CRUD are not available in this milestone. The database does not automatically seed users or hosted zones.
+Resource CRUD is not yet available. The demo identity is created on successful login.
+
+## Demo authentication
+
+POST /api/auth/login accepts the public demonstration account ID 123456789012, username demo-user and password Route53Demo@123, with an optional remember boolean. GET /api/auth/me checks the session; POST /api/auth/logout revokes it.
+
+All visitors intentionally share the same demo identity and workspace. Do not use this mocked system for confidential data or production authentication. Tokens are random and only their SHA-256 hashes are stored in SQLite. Cookies are HttpOnly, SameSite=Strict and expire after 24 hours or seven days. Set COOKIE_SECURE=true for an HTTPS deployment. The frontend uses the same-origin Next.js API proxy. No real credentials are accepted by the frontend.

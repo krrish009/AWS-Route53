@@ -5,9 +5,22 @@ import { useRouter } from "next/navigation";
 import TopNavigation from "@cloudscape-design/components/top-navigation";
 import Input from "@cloudscape-design/components/input";
 import { routes } from "../../config/navigation";
+import { useAuth } from "../auth/AuthProvider";
+import Alert from "@cloudscape-design/components/alert";
 
 export default function TopNavbar() {
   const router = useRouter();
+  const { user, signOut } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function logout() {
+    setSigningOut(true);
+    setLogoutError("");
+    try { await signOut(); }
+    catch { setLogoutError("Sign out failed. Please try again."); }
+    finally { setSigningOut(false); }
+  }
   const [query, setQuery] = useState("");
   const [noMatch, setNoMatch] = useState(false);
 
@@ -40,13 +53,15 @@ export default function TopNavbar() {
           { type: "menu-dropdown", iconName: "settings", ariaLabel: "Settings", items: [{ id: "preferences", text: "Preferences — coming soon", disabled: true }] },
           { type: "menu-dropdown", text: "Global", ariaLabel: "Region: Global",
             items: [{ id: "global", text: "Global (Route 53)", disabled: true }] },
-          { type: "menu-dropdown", text: "Demo account", description: "Local simulation",
-            items: [{ id: "account", text: "Mock account — no AWS connection", disabled: true }] },
+          { type: "menu-dropdown", text: user?.username ?? "Demo account", description: "Local simulation",
+            items: [{ id: "account", text: "Account ID: " + (user?.account_id ?? "Demo"), disabled: true }, { id: "identity", text: "Mock user — no AWS connection", disabled: true }, { id: "logout", text: signingOut ? "Signing out…" : "Sign out", disabled: signingOut }],
+            onItemClick: ({ detail }) => { if (detail.id === "logout") void logout(); } },
         ]}
         i18nStrings={{ searchIconAriaLabel: "Search", searchDismissIconAriaLabel: "Close search",
           overflowMenuTriggerText: "More", overflowMenuTitleText: "All navigation options",
           overflowMenuBackIconAriaLabel: "Back", overflowMenuDismissIconAriaLabel: "Close menu" }}
       />
+      {logoutError && <Alert type="error" dismissible onDismiss={() => setLogoutError("")}>{logoutError}</Alert>}
     </header>
   );
 }

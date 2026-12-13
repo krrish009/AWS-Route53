@@ -48,3 +48,10 @@ body, #console-footer { font-family: "Amazon Ember", "Helvetica Neue", Arial, sa
 .console-primary button:not(:disabled), .console-primary a:not([aria-disabled="true"]) { background: #ff9900; color: #16191f; border-color: #ff9900; }
 .console-primary button:not(:disabled):hover, .console-primary a:not([aria-disabled="true"]):hover { background: #ec7211; border-color: #ec7211; color: #16191f; }
 @media (max-width: 1000px) { .dashboard-columns { grid-template-columns: minmax(0,1fr); } }
+
+.demo-login { min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: 32px 16px; background: #f2f3f3; }
+.demo-login-inner { width: min(100%, 460px); }
+.demo-login-brand { text-align: center; color: #16191f; }
+.demo-login-brand h1 { font-size: 30px; margin: 0 0 8px; }
+.demo-login-brand p, .demo-login-note { text-align: center; color: #414d5c; }
+.auth-status { min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; box-sizing: border-box; }
