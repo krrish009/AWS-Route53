@@ -6,6 +6,13 @@ export const routes = [
   { text: "Policy records", href: "/policy-records" },
   { text: "Resolver", href: "/resolver" },
   { text: "Profiles", href: "/profiles" },
+  { text: "Registered domains", href: "/registered-domains" },
+  { text: "Requests", href: "/domain-requests" },
+  { text: "VPCs", href: "/resolver/vpcs" },
+  { text: "Inbound endpoints", href: "/resolver/inbound" },
+  { text: "Outbound endpoints", href: "/resolver/outbound" },
+  { text: "Rules", href: "/resolver/rules" },
+  { text: "Query logging", href: "/resolver/query-logging" },
 ] as const;
 
 export function pageTitle(pathname: string): string {

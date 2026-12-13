@@ -39,3 +39,12 @@ html, body {
 @media (max-width: 600px) {
   #console-footer { padding: 6px 12px; font-size: 11px; }
 }
+
+body, #console-footer { font-family: "Amazon Ember", "Helvetica Neue", Arial, sans-serif; }
+#console-footer { line-height: 20px; }
+#console-header { background: #161d26; }
+.dashboard-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.console-primary { display: inline-flex; }
+.console-primary button:not(:disabled), .console-primary a:not([aria-disabled="true"]) { background: #ff9900; color: #16191f; border-color: #ff9900; }
+.console-primary button:not(:disabled):hover, .console-primary a:not([aria-disabled="true"]):hover { background: #ec7211; border-color: #ec7211; color: #16191f; }
+@media (max-width: 1000px) { .dashboard-columns { grid-template-columns: minmax(0,1fr); } }

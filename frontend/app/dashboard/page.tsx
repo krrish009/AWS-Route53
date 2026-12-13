@@ -5,7 +5,6 @@ import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
 import Container from "@cloudscape-design/components/container";
 import ContentLayout from "@cloudscape-design/components/content-layout";
-import Grid from "@cloudscape-design/components/grid";
 import Header from "@cloudscape-design/components/header";
 import Link from "@cloudscape-design/components/link";
 import SpaceBetween from "@cloudscape-design/components/space-between";
@@ -26,15 +25,16 @@ export default function Dashboard() {
 
   return (
     <ContentLayout header={<Header variant="h1" description="Domain Name System (DNS) management">Route 53</Header>}>
-      <Grid gridDefinition={[{ colspan: { default: 12, l: 8 } }, { colspan: { default: 12, l: 4 } }]}>
+      <div className="dashboard-columns">
         <SpaceBetween size="l">
           <Container header={<Header variant="h2">DNS management</Header>}>
             <SpaceBetween size="m">
               <Box>Manage DNS records for your domains using hosted zones.</Box>
               <Link href="/hosted-zones">Hosted zones</Link>
-              <Button variant="primary" href="/hosted-zones">Manage hosted zones</Button>
+              <span className="console-primary"><Button variant="primary" href="/hosted-zones/create">Create hosted zone</Button></span>
             </SpaceBetween>
           </Container>
+          <Container header={<Header variant="h2">Domains</Header>}><SpaceBetween size="s"><Link href="/registered-domains">Registered domains</Link><Link href="/domain-requests">Requests</Link></SpaceBetween></Container>
           <Container header={<Header variant="h2">Traffic management</Header>}>
             <SpaceBetween size="m">
               <Link href="/health-checks">Health checks</Link>
@@ -61,7 +61,7 @@ export default function Dashboard() {
             </SpaceBetween>
           </Container>
         </SpaceBetween>
-      </Grid>
+      </div>
     </ContentLayout>
   );
 }

@@ -24,18 +24,20 @@ export default function TopNavbar() {
   return (
     <header id="console-header">
       <TopNavigation
-        identity={{ href: "/dashboard", title: "AWS Console — Demo" }}
+        identity={{ href: "/dashboard", title: "aws · Demo" }}
         search={
           <form className="console-search" role="search" onSubmit={event => { event.preventDefault(); search(); }}>
-            <Input type="search" value={query} placeholder="Search Route 53"
+            <Input type="search" value={query} placeholder="Search"
               ariaLabel="Search Route 53 pages" invalid={noMatch}
               onChange={({ detail }) => { setQuery(detail.value); setNoMatch(false); }} />
             {noMatch && <span role="status" className="console-search-message">No matching page</span>}
           </form>
         }
         utilities={[
-          { type: "menu-dropdown", text: "Services", ariaLabel: "Services",
+          { type: "menu-dropdown", text: "Services", iconName: "menu", ariaLabel: "Services",
             items: routes.map(route => ({ id: route.href, text: route.text, href: route.href })) },
+          { type: "menu-dropdown", iconName: "notification", ariaLabel: "Notifications", items: [{ id: "none", text: "No notifications", disabled: true }] },
+          { type: "menu-dropdown", iconName: "settings", ariaLabel: "Settings", items: [{ id: "preferences", text: "Preferences — coming soon", disabled: true }] },
           { type: "menu-dropdown", text: "Global", ariaLabel: "Region: Global",
             items: [{ id: "global", text: "Global (Route 53)", disabled: true }] },
           { type: "menu-dropdown", text: "Demo account", description: "Local simulation",

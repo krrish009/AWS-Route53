@@ -1,12 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import AppLayout from "@cloudscape-design/components/app-layout";
 import TopNavbar from "./TopNavbar";
 import Sidebar from "./Sidebar";
 import Breadcrumbs from "./Breadcrumbs";
 
 export default function ConsoleLayout({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const contentType = path === "/dashboard" ? "dashboard" : path.endsWith("/create") || path.endsWith("/create-record") ? "form" : "table";
   return (
     <>
       <TopNavbar />
@@ -16,6 +19,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
         navigation={<Sidebar />}
         breadcrumbs={<Breadcrumbs />}
         content={children}
+        contentType={contentType}
         toolsHide
         ariaLabels={{ navigation: "Route 53 navigation", navigationToggle: "Open navigation", navigationClose: "Close navigation" }}
       />
