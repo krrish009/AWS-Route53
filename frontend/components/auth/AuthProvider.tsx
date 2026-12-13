@@ -45,6 +45,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (user && isLogin) router.replace("/dashboard");
   }, [state, user, isLogin, router]);
 
+  useEffect(() => {
+    function expired() { setUser(null); setState("ready"); router.replace("/login"); }
+    window.addEventListener("route53-session-expired", expired);
+    return () => window.removeEventListener("route53-session-expired", expired);
+  }, [router]);
+
   async function signIn(remember: boolean) {
     const identity = await api<Identity>("/auth/login", {
       method: "POST",
