@@ -23,6 +23,7 @@ export default function Breadcrumbs(){
     else if(id){
       items.push({text:resolved?.id===id?resolved.name:"Hosted zone details",href:zoneHref(id)});
       if(segments[2]==="create-record")items.push({text:"Create record",href:path});
+      else if(segments[2]==="records"&&segments[4]==="edit")items.push({text:"Edit record",href:path});
     }
   }else items.push({text:pageTitle(path),href:path});
   return <BreadcrumbGroup items={items} ariaLabel="Breadcrumbs" onFollow={event=>{event.preventDefault();router.push(event.detail.href);}}/>;

@@ -9,7 +9,7 @@ import Breadcrumbs from "./Breadcrumbs";
 
 export default function ConsoleLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const contentType = path === "/dashboard" ? "dashboard" : path.endsWith("/create") || path.endsWith("/create-record") ? "form" : "table";
+  const contentType = path === "/dashboard" ? "dashboard" : path.endsWith("/create") || path.endsWith("/create-record") || path.endsWith("/edit") ? "form" : "table";
   return (
     <>
       <TopNavbar />

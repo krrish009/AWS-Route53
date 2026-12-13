@@ -12,6 +12,7 @@ import SpaceBetween from "@cloudscape-design/components/space-between";
 import Spinner from "@cloudscape-design/components/spinner";
 import Tabs from "@cloudscape-design/components/tabs";
 import ZoneDialog from "../../../components/zones/ZoneDialog";
+import RecordTable from "../../../components/records/RecordTable";
 import { getZone, setZoneNotice, takeZoneNotice, zoneTypeLabel, type Zone } from "../../../lib/zones";
 
 export default function ZoneDetails(){
@@ -27,6 +28,12 @@ export default function ZoneDetails(){
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return ()=>controller.abort();
   },[id,revision]);
+  async function refreshCount(){
+    try{
+      const updated=await getZone(id);
+      setZone(current=>current?.id===updated.id?{...current,record_count:updated.record_count}:current);
+    }catch{/* The next refresh will retry. */}
+  }
   if(loading)return <Box padding="l" textAlign="center"><Spinner/> Loading hosted zone…</Box>;
   if(error||!zone)return <Alert type="error" header="Hosted zone unavailable" action={<Button onClick={()=>setRevision(n=>n+1)}>Retry</Button>}>{error||"Hosted zone not found"} <Button variant="link" href="/hosted-zones">Return to hosted zones</Button></Alert>;
   return <SpaceBetween size="m">
@@ -41,7 +48,7 @@ export default function ZoneDetails(){
       </ColumnLayout>
     </ExpandableSection>
     <Tabs tabs={[
-      {id:"records",label:"Records ("+zone.record_count+")",content:<Alert type="info">Record management is the next development milestone. The count above is read from SQLite.</Alert>},
+      {id:"records",label:"Records ("+zone.record_count+")",content:<RecordTable key={zone.id} zone={zone} onChanged={()=>void refreshCount()}/>},
       {id:"dnssec",label:"DNSSEC signing",content:<Box padding="m">Coming soon</Box>},
       {id:"tags",label:"Hosted zone tags",content:<Box padding="m">Coming soon</Box>}
     ]}/>

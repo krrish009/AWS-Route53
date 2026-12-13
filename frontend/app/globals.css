@@ -55,3 +55,5 @@ body, #console-footer { font-family: "Amazon Ember", "Helvetica Neue", Arial, sa
 .demo-login-brand h1 { font-size: 30px; margin: 0 0 8px; }
 .demo-login-brand p, .demo-login-note { text-align: center; color: #414d5c; }
 .auth-status { min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; box-sizing: border-box; }
+
+.dns-values { white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
