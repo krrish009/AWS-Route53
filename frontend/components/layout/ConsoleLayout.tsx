@@ -1,0 +1,28 @@
+"use client";
+
+import type { ReactNode } from "react";
+import AppLayout from "@cloudscape-design/components/app-layout";
+import TopNavbar from "./TopNavbar";
+import Sidebar from "./Sidebar";
+import Breadcrumbs from "./Breadcrumbs";
+
+export default function ConsoleLayout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <TopNavbar />
+      <AppLayout
+        headerSelector="#console-header"
+        footerSelector="#console-footer"
+        navigation={<Sidebar />}
+        breadcrumbs={<Breadcrumbs />}
+        content={children}
+        toolsHide
+        ariaLabels={{ navigation: "Route 53 navigation", navigationToggle: "Open navigation", navigationClose: "Close navigation" }}
+      />
+      <footer id="console-footer">
+        <span>Unofficial educational clone · DNS operations are simulated</span>
+        <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html" target="_blank" rel="noreferrer">Route 53 documentation</a>
+      </footer>
+    </>
+  );
+}
