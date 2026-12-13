@@ -17,15 +17,15 @@ The backend uses SQLAlchemy 2 and a local SQLite file. Start the API as describe
 | hosted_zones | Domain, zone type and description, linked to a user |
 | record_sets | DNS name, type, JSON list of values and TTL, linked to a hosted zone |
 
-Identifiers are generated UUID hex strings. Dates are stored in UTC. Simple record sets are unique by zone, name and type. SOA is supported by the schema in addition to the nine assignment types. Deleting a user cascades to their zones and sessions; deleting a zone cascades to records. DNS-specific validation and ownership enforcement will be implemented in the API layer.
+Identifiers are generated UUID hex strings. Dates are stored in UTC. Simple record sets are unique by zone, name and type. SOA is supported by the schema in addition to the nine assignment types. Deleting a user cascades to their zones and sessions; deleting a zone cascades to records. DNS-specific validation and ownership enforcement are implemented in the API layer.
 
 ## Verification
 
-Install development dependencies and run the tests from backend with a disposable database path:
+Install development dependencies and run the tests from backend; the test configuration creates a disposable database automatically:
 
 ```bash
 python -m pip install -r requirements-dev.txt
-DATABASE_PATH="$(mktemp -d)/health.db" python -m pytest -q
+python -m pytest -q
 ```
 
 Hosted zone and DNS record CRUD APIs are available. The demo identity is created on successful login.

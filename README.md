@@ -1,52 +1,77 @@
 # AWS Route 53 Console Clone
 
-Unofficial educational implementation for the Scaler full-stack assignment. DNS operations are simulated; no real AWS credentials or infrastructure are used.
+An unofficial educational full-stack implementation of a Route 53-style DNS management console for the Scaler SDE assignment. It uses Next.js, TypeScript, Cloudscape, FastAPI and SQLite. It never connects to AWS or changes real DNS records.
 
-## Scope
+Repository: https://github.com/krrish009/AWS-Route53
 
-- Mock login, logout and persistent sessions.
-- Hosted zone and DNS record CRUD with search, filters and pagination.
-- Record types: A, AAAA, CNAME, TXT, MX, NS, PTR, SRV and CAA.
-- AWS-style console navigation, tables, forms, dialogs and notifications.
-- Placeholder Dashboard, Traffic Policies, Health Checks, Resolver and Profiles.
-- Optional BIND import/export, JSON export, bulk operations, dark mode and keyboard shortcuts.
+**Release status:** planned feature implementation is complete. The latest full backend suite, production frontend build, browser acceptance checks and hosted deployment still require final verification. No hosted URL is claimed yet.
+
+## Features
+
+- Mock sign-in/sign-out, persistent cookie sessions and protected console routes.
+- Public/private hosted zone creation, listing, description editing and deletion.
+- DNS record set CRUD for A, AAAA, CNAME, TXT, MX, NS, PTR, SRV and CAA.
+- Automatic simulated apex NS and SOA records, protected from modification/deletion.
+- Search, type filters, sorting, pagination, record details, validation errors and confirmations.
+- BIND zone import, BIND/JSON export, transactional bulk record deletion.
+- Persistent light/dark mode preference and keyboard shortcuts.
+- AWS-style dashboard, global navigation, side navigation and breadcrumbs. Traffic policies, health checks, domains, resolver, profiles, DNSSEC and tags are informational placeholders.
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js App Router, React, TypeScript, Cloudscape |
+| Backend | Python, FastAPI, Uvicorn |
+| Persistence | SQLite, SQLAlchemy 2 |
+| Validation | Pydantic, dnspython |
+| Verification | pytest, FastAPI TestClient, Node HTTP smoke test, manual browser checklist |
+| Deployment | Docker, persistent volume, HTTPS reverse proxy |
 
 ## Architecture
 
-Browser → Next.js / TypeScript / Cloudscape → FastAPI REST API → SQLite.
+```mermaid
+flowchart LR
+    B[Browser] --> N[Next.js console]
+    N -->|same-origin /api proxy| F[FastAPI]
+    F --> A[Session and ownership checks]
+    A --> V[DNS and request validation]
+    V --> S[(SQLite)]
+```
 
-The API enforces validation, resource ownership and persistence. The frontend consumes JSON. Deployment must use persistent SQLite storage.
+The frontend sends JSON through the Next.js rewrite, which forwards cookies and requests to FastAPI. FastAPI validates inputs and session ownership, then uses SQLAlchemy transactions to persist changes. The production Docker configuration runs both services together; FastAPI binds only to loopback.
 
-## Planned structure
+## Repository structure
 
-- `frontend/`: application, shared components and browser tests.
-- `backend/`: routes, services, database models and API tests.
-
-## Data model
-
-Users own hosted zones and sessions. Hosted zones contain record sets. Foreign keys, record-set uniqueness, server-side DNS validation and session expiration protect consistency.
-
-## API plan
-
-- POST `/api/auth/login`, `/api/auth/logout`; GET `/api/auth/me`.
-- GET/POST `/api/zones`; GET/PATCH/DELETE `/api/zones/{id}`.
-- GET/POST `/api/zones/{id}/records`; PATCH/DELETE `/api/zones/{id}/records/{record_id}`.
-
-## Verification
-
-Test CRUD persistence, session lifecycle, authorization, DNS validation and UI states. Compare screenshots against AWS console references at matching viewport sizes. Use only demo credentials and a visible educational-demo notice.
-
-## Status
-
-Scope, architecture and the initial application scaffold are in place. Database persistence, authentication, DNS CRUD, full console UI, and deployment are pending.
+```text
+AWS-Route53/
+├── backend/
+│   ├── app/             # models, sessions, DNS validation and routers
+│   ├── tests/           # backend automated tests
+│   ├── deploy/          # Docker image and startup supervisor
+│   ├── requirements.txt
+│   └── README.md        # detailed backend API documentation
+├── frontend/
+│   ├── app/             # Next.js pages and dynamic routes
+│   ├── components/      # console, forms, tables, dialogs
+│   ├── lib/             # typed API client
+│   ├── config/          # navigation
+│   ├── scripts/         # HTTP integration smoke test
+│   └── TESTING.md
+├── .gitignore
+└── README.md
+```
 
 ## Local development
 
-Requirements: Node.js 20.9+ (supported LTS recommended), npm, Python 3.11+ and Git.
+Requirements: Git, Node.js 20.9+ (22 LTS recommended), npm and Python 3.11+.
 
-### Backend
+```bash
+git clone https://github.com/krrish009/AWS-Route53.git
+cd AWS-Route53
+```
 
-From the repository root:
+### Terminal 1 — FastAPI
 
 ```bash
 cd backend
@@ -56,13 +81,16 @@ python -m pip install -r requirements-dev.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-API health: http://127.0.0.1:8000/api/health
+Windows PowerShell activation: `.venv\Scripts\Activate.ps1`.
 
-Swagger: http://127.0.0.1:8000/docs
+The database initializes on startup at backend/data/route53.db. To override it, set DATABASE_PATH in the environment before starting the API. Backend .env.example documents variables; it is not automatically loaded.
 
-### Frontend
+- Health: http://127.0.0.1:8000/api/health
+- Swagger UI: http://127.0.0.1:8000/docs
 
-In another terminal, from the repository root:
+### Terminal 2 — Next.js
+
+Open another terminal from the repository root.
 
 ```bash
 cd frontend
@@ -71,10 +99,155 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and select Check API connection.
+Open http://localhost:3000. Keep both servers running. The default API_ORIGIN is http://127.0.0.1:8000. In production, the rewrite target is determined at build time.
 
-### Verification
+### Demo sign-in
 
-From backend run `python -m pytest`. From frontend run `npm run typecheck` and `npm run build` after installing dependencies. Generate and commit the npm lockfile after successful installation.
+| Field | Public demo value |
+| --- | --- |
+| Account ID | 123456789012 |
+| Username | demo-user |
+| Password | Route53Demo@123 |
 
-This milestone provides the initial development foundation. Authentication, persistence and DNS CRUD are not yet implemented.
+Credentials are prefilled and read-only in the frontend. All demo visitors share one workspace. Session lifetime is 24 hours, or seven days with Keep me signed in. Tokens are randomly generated and stored as hashes; cookies are HttpOnly and SameSite=Strict. Use COOKIE_SECURE=true on HTTPS.
+
+## Database schema
+
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : has
+    USERS ||--o{ HOSTED_ZONES : owns
+    HOSTED_ZONES ||--o{ RECORD_SETS : contains
+    USERS {
+        string id PK
+        string username UK
+        datetime created_at
+    }
+    SESSIONS {
+        string id PK
+        string user_id FK
+        string token_hash UK
+        datetime expires_at
+        datetime created_at
+    }
+    HOSTED_ZONES {
+        string id PK
+        string user_id FK
+        string domain_name
+        string zone_type
+        string description
+        datetime created_at
+        datetime updated_at
+    }
+    RECORD_SETS {
+        string id PK
+        string zone_id FK
+        string name
+        string record_type
+        json values
+        int ttl
+        datetime created_at
+        datetime updated_at
+    }
+```
+
+IDs are UUID hex strings. Foreign keys and cascading deletes are enabled. Record sets are unique by (zone_id, name, record_type). Schema version 1 is initialized in a transaction using SQLite user_version. Domain names are normalized and record values validated before writes.
+
+## API reference
+
+All resource endpoints require the demo session cookie. Responses are JSON except successful 204 deletions/logout.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /api/health | Health check |
+| POST | /api/auth/login | Create session |
+| GET | /api/auth/me | Current identity |
+| POST | /api/auth/logout | Revoke session |
+| GET | /api/zones | List/filter/sort zones |
+| POST | /api/zones | Create zone |
+| GET | /api/zones/{id} | Zone details |
+| PATCH | /api/zones/{id} | Update description |
+| DELETE | /api/zones/{id} | Delete zone |
+| GET | /api/zones/{id}/records | List/filter/sort records |
+| POST | /api/zones/{id}/records | Create record set |
+| GET | /api/zones/{id}/records/{record_id} | Record details |
+| PATCH | /api/zones/{id}/records/{record_id} | Update record set |
+| DELETE | /api/zones/{id}/records/{record_id} | Delete record set |
+| POST | /api/zones/{id}/record-tools/import | Import BIND |
+| GET | /api/zones/{id}/record-tools/export?format=json | Export JSON or BIND |
+| POST | /api/zones/{id}/record-tools/bulk-delete | Delete selected sets atomically |
+
+List endpoints return items, total, page and page_size. Errors: 401 unauthenticated, 404 missing/non-owned resource, 409 conflict, 422 invalid input. See [backend API documentation](backend/README.md) and generated Swagger for full schemas.
+
+### Example record
+
+```json
+{
+  "name": "www",
+  "record_type": "A",
+  "values": ["192.0.2.1"],
+  "ttl": 300
+}
+```
+
+Relative names are expanded within the selected zone. Use @ or empty name for its apex. DNS targets should be fully qualified. Existing custom records must be deleted before deleting a zone.
+
+### Sample BIND import
+
+```dns
+$TTL 300
+www IN A 192.0.2.1
+ipv6 IN AAAA 2001:db8::1
+blog IN CNAME example.net.
+@ IN MX 10 mail.example.net.
+@ IN TXT "verification=demo"
+```
+
+Import is transactional, supports up to 500 custom record sets and skips default apex NS/SOA. Conflicts reject the batch. Export includes all records in the zone.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Alt/Option + Shift + H | Hosted zones |
+| Alt/Option + Shift + N | Create zone or record on the corresponding list page |
+| Alt/Option + Shift + D | Toggle dark mode |
+| Alt/Option + Shift + S | Focus global search |
+
+## Verification
+
+From backend with its virtual environment active:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+From frontend:
+
+```bash
+npm install
+npm run typecheck
+npm run build
+npm run smoke
+```
+
+For the smoke test, keep the application running on port 3000 or set SMOKE_ORIGIN. It creates and removes its own disposable resources. Follow [the browser acceptance checklist](frontend/TESTING.md) for rendering and workflow checks.
+
+Verified on the developer's Mac at commit 10: 54 backend tests passed. Subsequent commits added tests; expected final count is 69, pending full execution. Production frontend build and browser visual fidelity are not yet verified. The npm lockfile should be generated and retained after a successful dependency installation.
+
+## Deployment
+
+The supplied Dockerfile packages the Next.js standalone server and FastAPI in one service. A persistent volume preserves SQLite data.
+
+```bash
+docker build -f backend/deploy/Dockerfile -t route53-demo .
+docker run --rm -p 3000:3000 -e COOKIE_SECURE=false \
+  -v route53-data:/var/data route53-demo
+```
+
+See [deployment guide](backend/deploy/README.md) for Render configuration, HTTPS cookies, health checks and persistent storage. The Docker build and hosted deployment have not yet been executed. A hosting account and any required billing authorization are needed before provisioning.
+
+## Limitations
+
+This is a shared educational demo, not a production DNS control plane. There is no actual AWS access, IAM, billing, DNS delegation, VPC association, DNSSEC, advanced routing, alias targets or registered-domain management. Visual similarity is an approximation, not pixel-perfect certification. Never enter real AWS credentials or confidential DNS data.
