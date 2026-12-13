@@ -57,3 +57,8 @@ body, #console-footer { font-family: "Amazon Ember", "Helvetica Neue", Arial, sa
 .auth-status { min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; box-sizing: border-box; }
 
 .dns-values { white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+html[data-console-theme="dark"] { color-scheme: dark; background: #0f141a; }
+html[data-console-theme="dark"] .demo-login { background: #0f141a; }
+html[data-console-theme="dark"] .demo-login-brand, html[data-console-theme="dark"] .demo-login-brand p, html[data-console-theme="dark"] .demo-login-note { color: #e9ebed; }
+html[data-console-theme="dark"] .console-search-message { color:#e9ebed; background:#192534; }

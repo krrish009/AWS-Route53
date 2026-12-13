@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@cloudscape-design/global-styles/index.css";
 import "./globals.css";
 import AuthProvider from "../components/auth/AuthProvider";
+import ThemeProvider from "../components/layout/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "Route 53 Console Demo",
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><AuthProvider>{children}</AuthProvider></body></html>;
+  return <html lang="en"><body><ThemeProvider><AuthProvider>{children}</AuthProvider></ThemeProvider></body></html>;
 }

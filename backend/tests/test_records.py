@@ -122,3 +122,49 @@ def test_isolation_and_auth(context):
     client.post("/api/auth/logout")
     assert client.get(path).status_code == 401
     assert add(client, path).status_code == 401
+
+
+def test_bind_import_export(context):
+    import json
+    client, _, path = context
+    tools = path.removesuffix("/records") + "/record-tools"
+    content = '$TTL 300\nwww IN A 192.0.2.10\nwww IN A 192.0.2.11\n@ IN TXT "demo"\n'
+    response = client.post(tools + "/import", json={"text": content})
+    assert response.status_code == 201, response.text
+    assert response.json()["created"] == 2
+    exported = client.get(tools + "/export", params={"format": "json"}).json()
+    assert len(json.loads(exported["content"])["records"]) == 4
+    bind = client.get(tools + "/export", params={"format": "bind"}).json()["content"]
+    assert "www.example.com. 300 IN A 192.0.2.10" in bind
+    assert client.post(tools + "/import", json={"text": content}).status_code == 409
+
+
+def test_import_atomic_and_directives(context):
+    client, _, path = context
+    tools = path.removesuffix("/records") + "/record-tools"
+    assert add(client, path, name="z").status_code == 201
+    response = client.post(tools + "/import", json={"text": "$TTL 300\na IN A 192.0.2.1\nz IN A 192.0.2.2"})
+    assert response.status_code == 409
+    assert client.get(path, params={"search": "a.example.com"}).json()["total"] == 0
+    assert client.post(tools + "/import", json={"text": "$INCLUDE /etc/passwd"}).status_code == 422
+
+
+def test_bulk_delete_atomic(context):
+    client, _, path = context
+    tools = path.removesuffix("/records") + "/record-tools"
+    a = add(client, path, name="a").json()["id"]
+    b = add(client, path, name="b").json()["id"]
+    default = next(r["id"] for r in client.get(path).json()["items"] if r["protected"])
+    assert client.post(tools + "/bulk-delete", json={"ids": [a, default]}).status_code == 409
+    assert client.get(path + "/" + a).status_code == 200
+    assert client.post(tools + "/bulk-delete", json={"ids": [a, b]}).json()["deleted"] == 2
+    assert client.get(path).json()["total"] == 2
+
+
+def test_record_tools_require_auth(context):
+    client, _, path = context
+    tools = path.removesuffix("/records") + "/record-tools"
+    client.post("/api/auth/logout")
+    assert client.get(tools + "/export").status_code == 401
+    assert client.post(tools + "/import", json={"text": "$TTL 300\nwww IN A 192.0.2.1"}).status_code == 401
+    assert client.post(tools + "/bulk-delete", json={"ids": ["missing"]}).status_code == 401

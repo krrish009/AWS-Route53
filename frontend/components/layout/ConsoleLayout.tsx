@@ -6,12 +6,14 @@ import AppLayout from "@cloudscape-design/components/app-layout";
 import TopNavbar from "./TopNavbar";
 import Sidebar from "./Sidebar";
 import Breadcrumbs from "./Breadcrumbs";
+import ConsoleShortcuts from "./ConsoleShortcuts";
 
 export default function ConsoleLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const contentType = path === "/dashboard" ? "dashboard" : path.endsWith("/create") || path.endsWith("/create-record") || path.endsWith("/edit") ? "form" : "table";
   return (
     <>
+      <ConsoleShortcuts />
       <TopNavbar />
       <AppLayout
         headerSelector="#console-header"

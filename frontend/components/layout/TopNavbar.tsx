@@ -7,9 +7,14 @@ import Input from "@cloudscape-design/components/input";
 import { routes } from "../../config/navigation";
 import { useAuth } from "../auth/AuthProvider";
 import Alert from "@cloudscape-design/components/alert";
+import Modal from "@cloudscape-design/components/modal";
+import SpaceBetween from "@cloudscape-design/components/space-between";
+import { useConsoleTheme } from "./ThemeProvider";
 
 export default function TopNavbar() {
   const router = useRouter();
+  const {dark,toggle}=useConsoleTheme();
+  const [shortcuts,setShortcuts]=useState(false);
   const { user, signOut } = useAuth();
   const [logoutError, setLogoutError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -50,7 +55,7 @@ export default function TopNavbar() {
           { type: "menu-dropdown", text: "Services", iconName: "menu", ariaLabel: "Services",
             items: routes.map(route => ({ id: route.href, text: route.text, href: route.href })) },
           { type: "menu-dropdown", iconName: "notification", ariaLabel: "Notifications", items: [{ id: "none", text: "No notifications", disabled: true }] },
-          { type: "menu-dropdown", iconName: "settings", ariaLabel: "Settings", items: [{ id: "preferences", text: "Preferences — coming soon", disabled: true }] },
+          { type: "menu-dropdown", iconName: "settings", ariaLabel: "Settings", items: [{ id: "theme", text: dark?"Switch to light mode":"Switch to dark mode" }, {id:"shortcuts",text:"Keyboard shortcuts"}], onItemClick:({detail})=>{if(detail.id==="theme")toggle();if(detail.id==="shortcuts")setShortcuts(true);} },
           { type: "menu-dropdown", text: "Global", ariaLabel: "Region: Global",
             items: [{ id: "global", text: "Global (Route 53)", disabled: true }] },
           { type: "menu-dropdown", text: user?.username ?? "Demo account", description: "Local simulation",
@@ -61,6 +66,7 @@ export default function TopNavbar() {
           overflowMenuTriggerText: "More", overflowMenuTitleText: "All navigation options",
           overflowMenuBackIconAriaLabel: "Back", overflowMenuDismissIconAriaLabel: "Close menu" }}
       />
+      {shortcuts&&<Modal visible header="Keyboard shortcuts" onDismiss={()=>setShortcuts(false)}><SpaceBetween size="s"><div>Alt + Shift + H — Hosted zones</div><div>Alt + Shift + N — Create zone or record on its list page</div><div>Alt + Shift + D — Toggle theme</div><div>Alt + Shift + S — Focus global search</div></SpaceBetween></Modal>}
       {logoutError && <Alert type="error" dismissible onDismiss={() => setLogoutError("")}>{logoutError}</Alert>}
     </header>
   );

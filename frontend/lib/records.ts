@@ -35,3 +35,13 @@ export const recordExamples: Record<RecordType, { label: string; example: string
   SRV: { label:"Service locator", example:"0 5 443 service.example.net.", hint:"Enter priority, weight, port and target. Use a name such as _sip._tcp." },
   CAA: { label:"Certification authority authorization", example:'0 issue "letsencrypt.org"', hint:"Enter flags, property tag and quoted value." },
 };
+
+const toolsPath=(zoneId:string)=>zonePath(zoneId)+"/record-tools";
+export const importZone=(zoneId:string,text:string)=>api<{created:number;skipped_defaults:number}>(toolsPath(zoneId)+"/import",{method:"POST",body:JSON.stringify({text})});
+export const bulkDeleteRecords=(zoneId:string,ids:string[])=>api<{deleted:number}>(toolsPath(zoneId)+"/bulk-delete",{method:"POST",body:JSON.stringify({ids})});
+export const exportZone=(zoneId:string,format:"json"|"bind")=>api<{filename:string;content:string}>(toolsPath(zoneId)+"/export?format="+format);
+export function downloadExport(filename:string,content:string,format:"json"|"bind"){
+  const url=URL.createObjectURL(new Blob([content],{type:format==="json"?"application/json":"text/plain"}));
+  const anchor=document.createElement("a");anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}

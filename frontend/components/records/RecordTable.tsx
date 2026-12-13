@@ -14,8 +14,10 @@ import SpaceBetween from "@cloudscape-design/components/space-between";
 import Table from "@cloudscape-design/components/table";
 import TextFilter from "@cloudscape-design/components/text-filter";
 import type { TableProps } from "@cloudscape-design/components/table";
-import { createRecordHref, deleteRecord, editRecordHref, listRecords, recordTypes, type DnsRecord, type RecordSort } from "../../lib/records";
+import { createRecordHref, editRecordHref, listRecords, recordTypes, type DnsRecord, type RecordSort } from "../../lib/records";
 import type { Zone } from "../../lib/zones";
+import ImportDialog from "./ImportDialog";
+import { bulkDeleteRecords, downloadExport, exportZone } from "../../lib/records";
 
 const columns: TableProps.ColumnDefinition<DnsRecord>[] = [
   {id:"name",header:"Record name",sortingField:"name",cell:r=>r.name},
@@ -33,7 +35,8 @@ export default function RecordTable({zone,onChanged}:{zone:Zone;onChanged:()=>vo
   const [sort,setSort]=useState<RecordSort>("name"),[descending,setDescending]=useState(false);
   const [items,setItems]=useState<DnsRecord[]>([]),[total,setTotal]=useState(0),[selected,setSelected]=useState<DnsRecord[]>([]);
   const [loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
-  const [revision,setRevision]=useState(0),[confirm,setConfirm]=useState<DnsRecord|null>(null),[busy,setBusy]=useState(false),[deleteError,setDeleteError]=useState("");
+  const [revision,setRevision]=useState(0),[confirm,setConfirm]=useState<DnsRecord[]|null>(null),[busy,setBusy]=useState(false),[deleteError,setDeleteError]=useState("");
+  const [importOpen,setImportOpen]=useState(false),[exportBusy,setExportBusy]=useState(false),[actionError,setActionError]=useState("");
   useEffect(()=>{
     const controller=new AbortController();
     setLoading(true);setError("");setSelected([]);
@@ -49,27 +52,36 @@ export default function RecordTable({zone,onChanged}:{zone:Zone;onChanged:()=>vo
     return ()=>{clearTimeout(timer);controller.abort();};
   },[zone.id,query,type,page,pageSize,sort,descending,revision]);
 
-  const record=selected[0];
+  const record=selected.length===1?selected[0]:undefined;
+  const canDelete=selected.length>0&&selected.every(r=>!r.protected);
   function refresh(){setRevision(n=>n+1);onChanged();}
   async function remove(){
     if(!confirm||busy)return;
     setBusy(true);setDeleteError("");
-    try{await deleteRecord(zone.id,confirm.id);setNotice("Deleted "+confirm.record_type+" record "+confirm.name);setConfirm(null);setSelected([]);refresh();}
+    try{const result=await bulkDeleteRecords(zone.id,confirm.map(r=>r.id));setNotice("Deleted "+result.deleted+" record set(s)");setConfirm(null);setSelected([]);refresh();}
     catch(err){setDeleteError(err instanceof Error?err.message:"Could not delete record");}
     finally{setBusy(false);}
   }
 
+  async function download(format:"json"|"bind"){
+    setExportBusy(true);setActionError("");
+    try{const result=await exportZone(zone.id,format);downloadExport(result.filename,result.content,format);}
+    catch(err){setActionError(err instanceof Error?err.message:"Export failed");}
+    finally{setExportBusy(false);}
+  }
   return <SpaceBetween size="m">
+    {actionError&&<Alert type="error" dismissible onDismiss={()=>setActionError("")}>{actionError}</Alert>}
     {notice&&<Flashbar items={[{type:"success",content:notice,dismissible:true,onDismiss:()=>setNotice("")}]}/>}
     {error&&<Alert type="error" action={<Button onClick={refresh}>Retry</Button>}>{error}</Alert>}
-    <Table<DnsRecord> items={items} loading={loading} loadingText="Loading records" trackBy="id" selectionType="single"
+    <Table<DnsRecord> items={items} loading={loading} loadingText="Loading records" trackBy="id" selectionType="multi"
       selectedItems={selected} onSelectionChange={({detail})=>setSelected(detail.selectedItems)}
       ariaLabels={{selectionGroupLabel:"DNS records",itemSelectionLabel:(_,item)=>"Select "+item.name+" "+item.record_type}}
       header={<Header variant="h2" counter={"("+total+")"} actions={<SpaceBetween direction="horizontal" size="xs">
         <Button iconName="refresh" ariaLabel="Refresh DNS records" onClick={refresh}/>
         <Button href={record?editRecordHref(zone.id,record.id):undefined} disabled={!record||record.protected||loading}>Edit record</Button>
-        <Button disabled={!record||record.protected||loading} onClick={()=>{setDeleteError("");setConfirm(record);}}>Delete record</Button>
-        <Button disabled>Import zone file</Button>
+        <Button disabled={!canDelete||loading} onClick={()=>{setDeleteError("");setConfirm([...selected]);}}>Delete {selected.length>1?"records ("+selected.length+")":"record"}</Button>
+        <Button onClick={()=>setImportOpen(true)}>Import zone file</Button>
+        <Button disabled={exportBusy} onClick={()=>void download("json")}>Export JSON</Button><Button disabled={exportBusy} onClick={()=>void download("bind")}>Export BIND</Button>
         <span className="console-primary"><Button variant="primary" href={createRecordHref(zone.id)}>Create record</Button></span>
       </SpaceBetween>}>Records</Header>}
       filter={<SpaceBetween direction="horizontal" size="xs">
@@ -93,12 +105,15 @@ export default function RecordTable({zone,onChanged}:{zone:Zone;onChanged:()=>vo
         <Button href={editRecordHref(zone.id,record.id)} disabled={record.protected}>Edit record</Button>
       </SpaceBetween>
     </ExpandableSection>}
-    {confirm&&<Modal visible header="Delete record" onDismiss={()=>{if(!busy)setConfirm(null);}}
+    {importOpen&&<ImportDialog zoneId={zone.id} domain={zone.domain_name} onClose={()=>setImportOpen(false)} onImported={message=>{setImportOpen(false);setNotice(message);refresh();}}/>}
+    {selected.some(r=>r.protected)&&selected.length>1&&<Alert type="info">Deselect protected apex records to enable bulk deletion.</Alert>}
+    {confirm&&<Modal visible header="Delete selected records" onDismiss={()=>{if(!busy)setConfirm(null);}}
       footer={<Box float="right"><SpaceBetween direction="horizontal" size="xs"><Button disabled={busy} onClick={()=>setConfirm(null)}>Cancel</Button><Button variant="primary" loading={busy} onClick={()=>void remove()}>Delete record</Button></SpaceBetween></Box>}>
       <SpaceBetween size="m">
         {deleteError&&<Alert type="error">{deleteError}</Alert>}
-        <Alert type="warning">This operation permanently deletes the selected record from this demo hosted zone.</Alert>
-        <Box><strong>{confirm.name}</strong> ({confirm.record_type})</Box>
+        <Alert type="warning">This operation permanently deletes the selected records from this demo hosted zone.</Alert>
+        <Box>{confirm.length} record set(s)</Box>
+        {confirm.map(r=><Box key={r.id}><strong>{r.name}</strong> ({r.record_type})</Box>)}
       </SpaceBetween>
     </Modal>}
   </SpaceBetween>;
