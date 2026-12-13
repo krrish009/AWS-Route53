@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from .database import engine, migrate
 from .routers.auth import router as auth_router
+from .routers.zones import router as zones_router
 
 
 @asynccontextmanager
@@ -12,6 +13,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Route 53 Demo API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(zones_router)
 
 
 @app.get("/api/health", tags=["health"])
