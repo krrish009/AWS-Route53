@@ -50,16 +50,16 @@ function Editor({zone,record}:{zone:Zone;record?:DnsRecord}){
         <Container header={<Header variant="h2">Record configuration</Header>}>
           <SpaceBetween size="l">
             <FormField label="Record name" description={"Leave blank or enter @ for "+zone.domain_name+". Enter a relative name or a name inside this zone."} errorText={attempted?nameError:undefined}>
-              <Input value={name} placeholder="www" disabled={busy} onChange={({detail})=>setName(detail.value)}/>
+              <Input name="record-name" value={name} placeholder="www" disabled={busy} onChange={({detail})=>setName(detail.value)}/>
             </FormField>
             <FormField label="Record type">
               <Select options={options} selectedOption={options.find(o=>o.value===type)??options[0]} disabled={busy} onChange={({detail})=>setType(detail.selectedOption.value as RecordType)}/>
             </FormField>
             <FormField label="Value" description={recordExamples[type].hint} constraintText="Enter one value per line. DNS values are validated by the backend." errorText={attempted?valueError:undefined}>
-              <Textarea value={values} placeholder={recordExamples[type].example} rows={5} disabled={busy} onChange={({detail})=>setValues(detail.value)}/>
+              <Textarea name="record-values" value={values} placeholder={recordExamples[type].example} rows={5} disabled={busy} onChange={({detail})=>setValues(detail.value)}/>
             </FormField>
-            <FormField label="TTL (seconds)" description="Time to live for DNS responses." errorText={attempted?ttlError:undefined}>
-              <SpaceBetween size="xs"><Input value={ttl} type="number" disabled={busy} onChange={({detail})=>setTtl(detail.value)}/>
+            <FormField controlId="record-ttl" label="TTL (seconds)" description="Time to live for DNS responses." errorText={attempted?ttlError:undefined}>
+              <SpaceBetween size="xs"><Input name="record-ttl" controlId="record-ttl" value={ttl} type="number" disabled={busy} onChange={({detail})=>setTtl(detail.value)}/>
                 <SpaceBetween direction="horizontal" size="xs">{ttlOptions.map(n=><Button key={n} disabled={busy} onClick={()=>setTtl(String(n))}>{n}s</Button>)}</SpaceBetween>
               </SpaceBetween>
             </FormField>

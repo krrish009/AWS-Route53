@@ -40,11 +40,11 @@ export default function ZoneDialog({ zone, action, onClose, onSaved, onDeleted }
       {deleting ? <>
         <Alert type="warning">Deleting a hosted zone is permanent. Remove non-default DNS records before deleting the zone.</Alert>
         <Box>Hosted zone: <strong>{zone.domain_name}</strong></Box>
-        <FormField label="To confirm, type delete"><Input value={confirmation} onChange={({detail}) => setConfirmation(detail.value)} disabled={busy}/></FormField>
+        <FormField label="To confirm, type delete"><Input name="delete-confirmation" value={confirmation} onChange={({detail}) => setConfirmation(detail.value)} disabled={busy}/></FormField>
       </> : <>
         <Box>Domain name: <strong>{zone.domain_name}</strong></Box>
         <FormField label="Description — optional" constraintText="Maximum 256 characters." errorText={description.length > 256 ? "Description is too long" : undefined}>
-          <Textarea value={description} disabled={busy} onChange={({detail}) => setDescription(detail.value)}/>
+          <Textarea name="edit-zone-description" value={description} disabled={busy} onChange={({detail}) => setDescription(detail.value)}/>
         </FormField>
       </>}
     </SpaceBetween>

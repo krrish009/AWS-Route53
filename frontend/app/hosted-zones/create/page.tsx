@@ -39,10 +39,10 @@ export default function CreateZone() {
         <Container header={<Header variant="h2">Hosted zone configuration</Header>}>
           <SpaceBetween size="l">
             <FormField label="Domain name" description="Enter the domain name you want to manage." errorText={attempted?domainError:undefined}>
-              <Input value={domain} placeholder="example.com" disabled={busy} onChange={({detail})=>setDomain(detail.value)}/>
+              <Input name="domain-name" value={domain} placeholder="example.com" disabled={busy} onChange={({detail})=>setDomain(detail.value)}/>
             </FormField>
             <FormField label="Description — optional" constraintText="Maximum 256 characters." errorText={descriptionError||undefined}>
-              <Textarea value={description} disabled={busy} onChange={({detail})=>setDescription(detail.value)}/>
+              <Textarea name="zone-description" value={description} disabled={busy} onChange={({detail})=>setDescription(detail.value)}/>
             </FormField>
             <FormField label="Type"><RadioGroup value={type} onChange={({detail})=>setType(detail.value as ZoneType)} items={[
               {value:"public",label:"Public hosted zone",description:"Routes traffic on the internet."},

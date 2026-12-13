@@ -29,8 +29,8 @@ export default function ImportDialog({zoneId,domain,onClose,onImported}:{zoneId:
     <SpaceBetween size="m">
       <Alert type="info">Import creates new records in {domain}. Existing default NS/SOA records are skipped. Conflicts reject the entire batch. Only the nine supported record types are imported; use $TTL and fully qualified targets.</Alert>
       {error&&<Alert type="error">{error}</Alert>}
-      <FormField label="Upload zone file"><input aria-label="Upload BIND zone file" type="file" accept=".zone,.txt,.bind,text/plain" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></FormField>
-      <FormField label="Zone file contents" constraintText="Maximum 256 KiB and 500 record sets."><Textarea value={text} rows={10} disabled={busy} placeholder={"$TTL 300\nwww IN A 192.0.2.1"} onChange={({detail})=>setText(detail.value)}/></FormField>
+      <FormField controlId="bind-zone-file" label="Upload zone file"><input id="bind-zone-file" name="bind-zone-file" aria-label="Upload BIND zone file" type="file" accept=".zone,.txt,.bind,text/plain" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></FormField>
+      <FormField label="Zone file contents" constraintText="Maximum 256 KiB and 500 record sets."><Textarea name="bind-zone-contents" value={text} rows={10} disabled={busy} placeholder={"$TTL 300\nwww IN A 192.0.2.1"} onChange={({detail})=>setText(detail.value)}/></FormField>
     </SpaceBetween>
   </Modal>;
 }

@@ -85,7 +85,7 @@ export default function RecordTable({zone,onChanged}:{zone:Zone;onChanged:()=>vo
         <span className="console-primary"><Button variant="primary" href={createRecordHref(zone.id)}>Create record</Button></span>
       </div>}>Records</Header>}
       filter={<SpaceBetween direction="horizontal" size="xs">
-        <TextFilter filteringText={query} filteringPlaceholder="Filter records by property or value" filteringAriaLabel="Filter records" onChange={({detail})=>{setQuery(detail.filteringText.slice(0,254));setPage(1);}}/>
+        <TextFilter controlId="dns-record-search" filteringText={query} filteringPlaceholder="Filter records by property or value" filteringAriaLabel="Filter records" onChange={({detail})=>{setQuery(detail.filteringText.slice(0,254));setPage(1);}}/>
         <Select ariaLabel="Record type" options={types} selectedOption={types.find(t=>t.value===type)??types[0]} onChange={({detail})=>{setType(detail.selectedOption.value??"");setPage(1);}}/>
       </SpaceBetween>}
       preferences={<Select ariaLabel="Records per page" options={sizes} selectedOption={sizes.find(s=>s.value===String(pageSize))??sizes[1]} onChange={({detail})=>{setPageSize(Number(detail.selectedOption.value??20));setPage(1);}}/>}

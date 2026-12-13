@@ -62,7 +62,7 @@ export default function HostedZones() {
         <span className="console-primary"><Button variant="primary" href="/hosted-zones/create">Create hosted zone</Button></span>
       </div>}>Hosted zones</Header>}
       filter={<SpaceBetween direction="horizontal" size="xs">
-        <TextFilter filteringText={query} filteringPlaceholder="Find hosted zones" filteringAriaLabel="Filter hosted zones" onChange={({detail})=>{setQuery(detail.filteringText.slice(0,254));setPage(1);}}/>
+        <TextFilter controlId="hosted-zone-search" filteringText={query} filteringPlaceholder="Find hosted zones" filteringAriaLabel="Filter hosted zones" onChange={({detail})=>{setQuery(detail.filteringText.slice(0,254));setPage(1);}}/>
         <Select ariaLabel="Hosted zone type" selectedOption={types.find(t=>t.value===type)??types[0]} options={types} onChange={({detail})=>{setType(detail.selectedOption.value??"");setPage(1);}}/>
       </SpaceBetween>}
       pagination={<Pagination currentPageIndex={page} pagesCount={Math.max(page,Math.ceil(total/pageSize),1)} onChange={({detail})=>setPage(detail.currentPageIndex)}/>}

@@ -45,7 +45,7 @@ export default function TopNavbar() {
         identity={{ href: "/dashboard", title: "aws · Demo" }}
         search={
           <form className="console-search" role="search" onSubmit={event => { event.preventDefault(); search(); }}>
-            <Input type="search" value={query} placeholder="Search"
+            <Input name="console-search" type="search" value={query} placeholder="Search"
               ariaLabel="Search Route 53 pages" invalid={noMatch}
               onChange={({ detail }) => { setQuery(detail.value); setNoMatch(false); }} />
             {noMatch && <span role="status" className="console-search-message">No matching page</span>}
